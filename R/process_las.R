@@ -56,6 +56,8 @@ for (pkg in required_packages) {
 #' @param output_dir   Character. Path to the directory where output files
 #'                     will be saved. If \code{NULL}, defaults to the directory
 #'                     of the input file.
+#' @param output_format Character. File extension of the output files. Defaults
+#'                     to ".las".
 #' @param drop_color   Logical. If \code{TRUE}, RGB color information is
 #'                     discarded to save compute. Defaults to \code{FALSE}.
 #' @param clip_to      Character. Defines the clipping strategy. Options:
@@ -106,6 +108,7 @@ for (pkg in required_packages) {
 #' @export
 process_las <- function(input_file,
                         output_dir         = NULL,
+                        output_format      = ".laz",
 
                         drop_color         = FALSE,
 
@@ -184,6 +187,11 @@ process_las <- function(input_file,
     }
   }
 
+  # Check output format
+  if (output_format %notin% c(".las", ".laz", ".txt")){
+      stop("output_format needs to be one of: .las, .laz", ".txt")
+    }
+
   # ============================================================================
   # OUTPUT PATH CONFIGURATION
   # ============================================================================
@@ -201,10 +209,10 @@ process_las <- function(input_file,
 
   # Construct output file paths
   out_base          <- tools::file_path_sans_ext(basename(input_file))
-  file_processed    <- file.path(output_dir, paste0(out_base, "_processed.las"))
-  file_unnormalized <- file.path(output_dir, paste0(out_base, "_unnormalized.las"))
-  file_normalized   <- file.path(output_dir, paste0(out_base, "_normalized.las"))
-  file_cutoff       <- file.path(output_dir, paste0(out_base, "_below_1m.las"))
+  file_processed    <- file.path(output_dir, paste0(out_base, "_processed", output_format))
+  file_unnormalized <- file.path(output_dir, paste0(out_base, "_unnormalized", output_format))
+  file_normalized   <- file.path(output_dir, paste0(out_base, "_normalized", output_format))
+  file_cutoff       <- file.path(output_dir, paste0(out_base, "_below_1m", output_format))
   file_dtm          <- file.path(output_dir, paste0(out_base, "_dtm.tif"))
 
   # ============================================================================
