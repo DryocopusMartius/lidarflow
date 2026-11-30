@@ -229,8 +229,7 @@ process_las <- function(input_file,
 
     # 1. Read trajectory and create spatial hull
     traj <- read.table(traj_path, sep = ",", header = FALSE)
-    traj_xy <- traj[, 2:3]
-    traj_xy <- -traj_xy
+    traj_xy <- traj[, c(3,2)]
     names(traj_xy) <- c("X", "Y")
 
     # Convert to SF object and compute convex hull
@@ -369,19 +368,21 @@ process_las <- function(input_file,
   }
 
   # Reread the .tif and convert to GeoTIFF
-  dtm_rast <- terra::rast(temp_dtm)
-  terra::writeRaster(
-    dtm_rast,
-    filename = file_dtm,
-    filetype = "GTiff",                # Force GeoTIFF driver
-    datatype = "FLT4S",                # 32-bit float is well-supported
-    gdal = c(
-      "COMPRESS=DEFLATE",              # Lossless compression
-      "TFW=YES",                       # Write a world file (optional but helpful)
-      "TILED=YES"                      # Tiled layout is often more robust
-    ),
-    overwrite = TRUE
-  )
+  if (output_dtm){
+    dtm_rast <- terra::rast(temp_dtm)
+    terra::writeRaster(
+      dtm_rast,
+      filename = file_dtm,
+      filetype = "GTiff",                # Force GeoTIFF driver
+      datatype = "FLT4S",                # 32-bit float is well-supported
+      gdal = c(
+        "COMPRESS=DEFLATE",              # Lossless compression
+        "TFW=YES",                       # Write a world file (optional but helpful)
+        "TILED=YES"                      # Tiled layout is often more robust
+      ),
+      overwrite = TRUE
+    )
+  }
 
   # Report execution time
   end_time <- Sys.time()
