@@ -8,7 +8,8 @@ License: GPL (>= 3)
 Suggests:
     lasR,
     lidR,
-    sf
+    sf,
+    terra
 Additional_repositories: https://r-lidar.r-universe.dev
 Config/roxygen2/version: 8.1.1
 Encoding: UTF-8

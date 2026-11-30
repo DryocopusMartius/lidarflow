@@ -17,6 +17,7 @@
    - lasR   : Core processing engine
    - lidR   : Used for specific pre-clipping tasks (trajectory hull)
    - sf     : Required for spatial operations during trajectory clipping
+   - terra  : For proper DTM creation
    - parallel : Used for multi-core processing detection
 
  USAGE:
@@ -31,7 +32,7 @@ Sys.setenv(LANG = "en")
 ###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%###%
 
 # Check and load required libraries. If missing, installation is suggested.
-required_packages <- c("lasR", "lidR", "sf")
+required_packages <- c("lasR", "lidR", "sf", "terra")
 
 for (pkg in required_packages) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
@@ -214,6 +215,7 @@ process_las <- function(input_file,
   file_normalized   <- file.path(output_dir, paste0(out_base, "_normalized", output_format))
   file_cutoff       <- file.path(output_dir, paste0(out_base, "_below_1m", output_format))
   file_dtm          <- file.path(output_dir, paste0(out_base, "_dtm.tif"))
+  temp_dtm <- tempfile(fileext = ".tif")
 
   # ============================================================================
   # PRE-PROCESSING: TRAJECTORY CLIPPING (HYBRID lidR APPROACH)
@@ -317,7 +319,7 @@ process_las <- function(input_file,
     # Optional: Generate DTM Raster
     if (output_dtm){
       if (verbose)            message("Writing DTM to: ", file_dtm)
-      stages$dtm <-           lasR::rasterize(res = dtm_res, tri, ofile = file_dtm)
+      stages$dtm <-           lasR::rasterize(res = dtm_res, tri, ofile = temp_dtm)
     }
     # Normalize heights using the TIN
     stages$transform <-       lasR::transform_with(tri)
@@ -366,11 +368,27 @@ process_las <- function(input_file,
     unlink(working_file)
   }
 
+  # Reread the .tif and convert to GeoTIFF
+  dtm_rast <- terra::rast(temp_dtm)
+  terra::writeRaster(
+    dtm_rast,
+    filename = file_dtm,
+    filetype = "GTiff",                # Force GeoTIFF driver
+    datatype = "FLT4S",                # 32-bit float is well-supported
+    gdal = c(
+      "COMPRESS=DEFLATE",              # Lossless compression
+      "TFW=YES",                       # Write a world file (optional but helpful)
+      "TILED=YES"                      # Tiled layout is often more robust
+    ),
+    overwrite = TRUE
+  )
+
   # Report execution time
   end_time <- Sys.time()
   if (verbose) message("Process took ", format(end_time-begin_time))
 
   # Return result invisibly
   invisible(result)
+  gc()
 }
 
