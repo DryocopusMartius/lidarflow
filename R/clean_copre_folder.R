@@ -64,7 +64,7 @@ clean_copre_scan <- function(folder, retain=NULL) {
     retain <- c("^tracks\\.txt$",                #matches tracks.txt
                 #"^slam_trajectory.*\\.txt$",     #matches slam_trajectory... .txt
                 "^Accuracy_XY\\.jpg$",           #matches two specific jpgs from the slamreport
-                #"^PointCloudAccuracy\\.jpg",     #...
+                "^PointCloudAccuracy\\.jpg",     #...
                 "^[0-9]{8}.*\\.las$",            #matches the pointcloud.las (another temporary las is excluded by searching for number beginning)
                 "SlamReport\\.html$")            #matches the SlamReport
   }
@@ -169,7 +169,7 @@ clean_copre_folder <- function(parent_dir, retain=NULL){
     stopifnot(dir.exists(results))
 
     ## 1. Delete all .cpr / .db / .crd files (recursive, case-insensitive) ####
-    junk <- list.files(parent_dir, pattern = "\\.(cpr|db|crd)$",
+    junk <- list.files(parent_dir, pattern = "\\.(cpr|db|crd|log)$",
                          recursive = TRUE, full.names = TRUE,
                          ignore.case = TRUE)
     if (length(junk)) unlink(junk, force = TRUE)
@@ -179,7 +179,7 @@ clean_copre_folder <- function(parent_dir, retain=NULL){
 
     ## 3. Move every child of Results/ up one level ####
     items <- list.files(results, full.names = TRUE)
-    ok    <- file.rename(items, file.path(parent, basename(items)))
+    ok    <- file.rename(items, file.path(parent_dir, basename(items)))
     if (!all(ok)) stop("Failed to move: ", paste(basename(items)[!ok], collapse = ", "))
 
     ## 4. Remove the now-empty Results/ ####
