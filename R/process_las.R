@@ -84,11 +84,18 @@ for (pkg in required_packages) {
 #' @param sor_k        Integer. Number of neighbors for SOR filter.
 #'                     Defaults to package standard if \code{NULL}.
 #' @param sor_m        Numeric. Standard deviation multiplier for SOR filter.
-#' @param subsample    Logical. If \code{TRUE}, applies Poisson disk subsampling.
+#' @param subsample    Logical. If \code{TRUE}, applies Poisson disk subsampling
+#' @param subsample_method Character. Defines the subsampling method. Options:
+#'                     \itemize{
+#'                       \item \code{"poisson"}: Poisson subsampling, must specify a distance
+#'                       \item \code{"random_where_dense"}: Random subsampling in dense voxels, must specify voxel_res and max_pts
+#'                     }
 #' @param distance     Numeric. Minimum 3D distance between output points
 #'                     (meters) for subsampling.
+#' @param voxel_res    Numeric. Voxel side length for \code{"random_where_dense"} subsampling. Defaults to 1
+#' @param max_pts      Numeric. Maximum points per voxel for \code{"random_where_dense"} subsampling. Defaults to 1000
 #' @param normalize    Logical. If \code{TRUE}, performs ground classification
-#'                     and normalizes heights (Z relative to ground).
+#'                     and normalizes heights (Z relative to ground). Defaults to \code{FALSE}
 #' @param start_res    Numeric. Initial resolution for Progressive TIN Densification (PTD).
 #' @param angle        Numeric. Maximum angle (degrees) for PTD iteration.
 #' @param output_dtm   Logical. If \code{TRUE}, generates and saves a Digital
@@ -99,7 +106,7 @@ for (pkg in required_packages) {
 #'                     point cloud before normalization.
 #' @param dtm_res      Numeric. Resolution of the output DTM in meters.
 #' @param ncores       Integer. Number of CPU cores to use. If \code{NULL},
-#'                     automatically detects and uses 90\% of available cores.
+#'                     automatically detects and uses 90 percent of available cores.
 #' @param verbose      Logical. If \code{TRUE}, prints progress messages to
 #'                     the console.
 #'
@@ -125,7 +132,10 @@ process_las <- function(input_file,
                         sor_m              = NULL,
 
                         subsample          = FALSE,
+                        subsample_method   = "poisson",
                         distance           = NULL,
+                        voxel_res          = 1,
+                        max_pts            = 1000,
 
                         normalize          = FALSE,
                         start_res          = 1,
@@ -283,8 +293,42 @@ process_las <- function(input_file,
 
   # --- 3. Subsampling ---
   if (subsample) {
-    if (verbose) message("Adding Poisson subsampling (", distance, " m).")
-    stages$subsample <- lasR::sampling_poisson(distance = distance)
+    if (subsample_method == "poisson"){
+      if (verbose) message("Adding Poisson subsampling (", distance, " m).")
+      stages$subsample <- lasR::sampling_poisson(distance = distance)
+    } else if (subsample_method == "random_where_dense"){
+      if (verbose) message("Adding random subsampling in dense regions (max ", max_pts, "pts per (", voxel_res, "m)^3).")
+      stages$local_density <- lasR::add_extrabytes(
+        data_type   = "int",
+        name        = "local_density",
+        description = sprintf(
+          "Points per %.3g-unit voxel (pre-subsampling)", voxel_res
+        )
+      )
+      stages$to_delete <- lasR::add_extrabytes(
+        data_type   = "uchar",
+        name        = "to_delete",
+        description = sprintf(
+          "1 = randomly discarded to cap voxel at %d points", max_pts
+        )
+      )
+      stages$flag_overfull_pts <- lasR::callback(local({
+        fn <- density_and_flag
+        mp <- max_pts
+        r  <- voxel_res
+        function(data) fn(data, max_pts = mp, voxel_res = r)
+      }), expose = "xyz")
+      stages$delete_overfull_pts <- lasR::delete_points("to_delete == 1")
+    } else if (subsample_method == "barycenter"){
+      if (verbose) message("Adding barycenter subsampling (1 point closest to the barycenter of all points per (", voxel_res, "m)^3).")
+      stages$local_density <- lasR::add_extrabytes(
+        data_type  = "uchar",
+        name       = "to_delete",
+        description = "1 = discarded by barycentric voxel filter"
+      )
+      stages$flag_points_to_delete <- lasR::callback(barycentric_voxel_filter, expose = "xyz", voxel_res = voxel_res)
+      stages$delete_pts <- lasR::delete_points("to_delete == 1")
+    } else stop("When subsample == T, subsampling_method needs to be one of: poisson, random_where_dense, barycenter")
   }
 
   # --- 4. Denoising ---

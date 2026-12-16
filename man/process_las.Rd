@@ -19,7 +19,10 @@ process_las(
   sor_k = NULL,
   sor_m = NULL,
   subsample = FALSE,
+  subsample_method = "poisson",
   distance = NULL,
+  voxel_res = 1,
+  max_pts = 1000,
   normalize = FALSE,
   start_res = 1,
   angle = 30,
@@ -76,13 +79,23 @@ Defaults to package standard if \code{NULL}.}
 
 \item{sor_m}{Numeric. Standard deviation multiplier for SOR filter.}
 
-\item{subsample}{Logical. If \code{TRUE}, applies Poisson disk subsampling.}
+\item{subsample}{Logical. If \code{TRUE}, applies Poisson disk subsampling}
+
+\item{subsample_method}{Character. Defines the subsampling method. Options:
+\itemize{
+\item \code{"poisson"}: Poisson subsampling, must specify a distance
+\item \code{"random_where_dense"}: Random subsampling in dense voxels, must specify voxel_res and max_pts
+}}
 
 \item{distance}{Numeric. Minimum 3D distance between output points
 (meters) for subsampling.}
 
+\item{voxel_res}{Numeric. Voxel side length for \code{"random_where_dense"} subsampling. Defaults to 1}
+
+\item{max_pts}{Numeric. Maximum points per voxel for \code{"random_where_dense"} subsampling. Defaults to 1000}
+
 \item{normalize}{Logical. If \code{TRUE}, performs ground classification
-and normalizes heights (Z relative to ground).}
+and normalizes heights (Z relative to ground). Defaults to \code{FALSE}}
 
 \item{start_res}{Numeric. Initial resolution for Progressive TIN Densification (PTD).}
 
@@ -100,7 +113,7 @@ point cloud before normalization.}
 \item{dtm_res}{Numeric. Resolution of the output DTM in meters.}
 
 \item{ncores}{Integer. Number of CPU cores to use. If \code{NULL},
-automatically detects and uses 90\\% of available cores.}
+automatically detects and uses 90 percent of available cores.}
 
 \item{verbose}{Logical. If \code{TRUE}, prints progress messages to
 the console.}
