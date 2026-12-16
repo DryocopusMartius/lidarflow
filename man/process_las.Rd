@@ -7,6 +7,7 @@
 process_las(
   input_file,
   output_dir = NULL,
+  output_format = ".laz",
   drop_color = FALSE,
   clip_to = "none",
   x_center = NULL,
@@ -36,6 +37,9 @@ process_las(
 \item{output_dir}{Character. Path to the directory where output files
 will be saved. If \code{NULL}, defaults to the directory
 of the input file.}
+
+\item{output_format}{Character. File extension of the output files. Defaults
+to ".las".}
 
 \item{drop_color}{Logical. If \code{TRUE}, RGB color information is
 discarded to save compute. Defaults to \code{FALSE}.}

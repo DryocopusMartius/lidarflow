@@ -13,6 +13,7 @@ clean_copre_scan(folder, retain = NULL)
 files to keep. Defaults to
 c("^tracks\\.txt$",
 "^Accuracy_XY\\.jpg$",
+"^PointCloudAccuracy\\.jpg$",
 "^[0-9]{8}.*\\.las$",
 "SlamReport\\.html$")}
 }

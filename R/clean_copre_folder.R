@@ -43,6 +43,7 @@
 #'                 files to keep. Defaults to
 #'                 c("^tracks\\.txt$",
 #'                 "^Accuracy_XY\\.jpg$",
+#'                 "^PointCloudAccuracy\\.jpg$",
 #'                 "^[0-9]{8}.*\\.las$",
 #'                 "SlamReport\\.html$")
 #'
@@ -121,12 +122,14 @@ clean_copre_scan <- function(folder, retain=NULL) {
 #'
 #' This function performs a standardized filtering of files and subdirectories
 #' of the CoPre2 project folder, deletes irrelevant ones and collapses the structure.
+#' Before executing this function, close the project in CoPre2.
 #'
 #' @param folder   Character. Path to the CoPre2 folder (something like "C:/.../CHC...")
 #' @param retain   Character (or Character vector). Regex patterns of relevant
 #'                 files to keep. Defaults to
 #'                 c("^tracks\\.txt$",
 #'                 "^Accuracy_XY\\.jpg$",
+#'                 "^PointCloudAccuracy\\.jpg$",
 #'                 "^[0-9]{8}.*\\.las$",
 #'                 "SlamReport\\.html$")
 #'

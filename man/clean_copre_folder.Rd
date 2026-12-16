@@ -11,6 +11,7 @@ clean_copre_folder(parent_dir, retain = NULL)
 files to keep. Defaults to
 c("^tracks\\.txt$",
 "^Accuracy_XY\\.jpg$",
+"^PointCloudAccuracy\\.jpg$",
 "^[0-9]{8}.*\\.las$",
 "SlamReport\\.html$")}
 
@@ -23,9 +24,10 @@ directories on disk.
 \description{
 This function performs a standardized filtering of files and subdirectories
 of the CoPre2 project folder, deletes irrelevant ones and collapses the structure.
+Before executing this function, close the project in CoPre2.
 }
 \examples{
 \dontrun{
-clean_copre_folder("C:/MLS/costa_rica/CHC_20261021111716/2026-11-23-123456(SN-005C)")
+clean_copre_folder("C:/MLS/costa_rica/CHC_20261021111716")
 }
 }
