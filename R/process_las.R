@@ -58,7 +58,7 @@ for (pkg in required_packages) {
 #'                     will be saved. If \code{NULL}, defaults to the directory
 #'                     of the input file.
 #' @param output_format Character. File extension of the output files. Defaults
-#'                     to ".las".
+#'                     to ".laz".
 #' @param drop_color   Logical. If \code{TRUE}, RGB color information is
 #'                     discarded to save compute. Defaults to \code{FALSE}.
 #' @param clip_to      Character. Defines the clipping strategy. Options:

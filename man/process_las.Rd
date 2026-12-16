@@ -39,7 +39,7 @@ will be saved. If \code{NULL}, defaults to the directory
 of the input file.}
 
 \item{output_format}{Character. File extension of the output files. Defaults
-to ".las".}
+to ".laz".}
 
 \item{drop_color}{Logical. If \code{TRUE}, RGB color information is
 discarded to save compute. Defaults to \code{FALSE}.}
