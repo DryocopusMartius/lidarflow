@@ -7,6 +7,8 @@
 clean_copre_folder(parent_dir, retain = NULL)
 }
 \arguments{
+\item{parent_dir}{Character. Path to the CoPre2 folder (something like "C:/.../CHC...")}
+
 \item{retain}{Character (or Character vector). Regex patterns of relevant
 files to keep. Defaults to
 \code{c("^tracks\\.txt$",
@@ -14,11 +16,9 @@ files to keep. Defaults to
 "^PointCloudAccuracy\\.jpg$",
 "^[0-9]{8}.*\\.las$",
 "SlamReport\\.html$")}}
-
-\item{folder}{Character. Path to the CoPre2 folder (something like "C:/.../CHC...")}
 }
 \value{
-Returns NULL The actual output is the manipulation of the files and
+Returns NULL. The actual output is the manipulation of the files and
 directories on disk.
 }
 \description{
