@@ -41,11 +41,11 @@
 #' @param folder   Character. Path to the CoPre2 scan folder (something like "C:/.../CHC.../2026-...")
 #' @param retain   Character (or Character vector). Regex patterns of relevant
 #'                 files to keep. Defaults to
-#'                 c("^tracks\\.txt$",
+#'                 \code{c("^tracks\\.txt$",
 #'                 "^Accuracy_XY\\.jpg$",
 #'                 "^PointCloudAccuracy\\.jpg$",
 #'                 "^[0-9]{8}.*\\.las$",
-#'                 "SlamReport\\.html$")
+#'                 "SlamReport\\.html$")}
 #'
 #' @return Returns NULL The actual output is the manipulation of the files and
 #'         directories on disk.
@@ -127,11 +127,11 @@ clean_copre_scan <- function(folder, retain=NULL) {
 #' @param folder   Character. Path to the CoPre2 folder (something like "C:/.../CHC...")
 #' @param retain   Character (or Character vector). Regex patterns of relevant
 #'                 files to keep. Defaults to
-#'                 c("^tracks\\.txt$",
+#'                 \code{c("^tracks\\.txt$",
 #'                 "^Accuracy_XY\\.jpg$",
 #'                 "^PointCloudAccuracy\\.jpg$",
 #'                 "^[0-9]{8}.*\\.las$",
-#'                 "SlamReport\\.html$")
+#'                 "SlamReport\\.html$")}
 #'
 #' @return Returns NULL The actual output is the manipulation of the files and
 #'         directories on disk.
@@ -187,7 +187,7 @@ clean_copre_folder <- function(parent_dir, retain=NULL){
 
     ## 4. Remove the now-empty Results/ ####
     unlink(results, recursive = TRUE)
-    if (dir.exists(results)) stop("Results/ still exists — check it is empty.")
+    if (dir.exists(results)) stop("Results/ still exists, check it is empty.")
 
   } else warning("Cleaning aborted.")
 }

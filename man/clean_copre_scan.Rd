@@ -11,11 +11,11 @@ clean_copre_scan(folder, retain = NULL)
 
 \item{retain}{Character (or Character vector). Regex patterns of relevant
 files to keep. Defaults to
-c("^tracks\\.txt$",
+\code{c("^tracks\\.txt$",
 "^Accuracy_XY\\.jpg$",
 "^PointCloudAccuracy\\.jpg$",
 "^[0-9]{8}.*\\.las$",
-"SlamReport\\.html$")}
+"SlamReport\\.html$")}}
 }
 \value{
 Returns NULL The actual output is the manipulation of the files and

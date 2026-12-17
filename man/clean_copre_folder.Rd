@@ -9,11 +9,11 @@ clean_copre_folder(parent_dir, retain = NULL)
 \arguments{
 \item{retain}{Character (or Character vector). Regex patterns of relevant
 files to keep. Defaults to
-c("^tracks\\.txt$",
+\code{c("^tracks\\.txt$",
 "^Accuracy_XY\\.jpg$",
 "^PointCloudAccuracy\\.jpg$",
 "^[0-9]{8}.*\\.las$",
-"SlamReport\\.html$")}
+"SlamReport\\.html$")}}
 
 \item{folder}{Character. Path to the CoPre2 folder (something like "C:/.../CHC...")}
 }

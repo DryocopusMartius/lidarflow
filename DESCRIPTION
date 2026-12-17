@@ -1,16 +1,15 @@
 Package: lidarflow
-Title: LiDAR processing tools
-Version: 0.3.0
+Title: MLS LiDAR processing tools
+Version: 0.4.0
 Authors@R: 
    person("Tillman", "Reuter", email = "tillmanreuter@tuta.io", role = c("aut", "cre"))
 Description: A mighty LiDAR processing function and a few helpers for data handling and analysis
 License: GPL (>= 3)
-Suggests:
-    lasR,
-    lidR,
+Imports:
     sf,
-    terra
-Additional_repositories: https://r-lidar.r-universe.dev
+    terra,
+    lasR,
+    lidR
 Config/roxygen2/version: 8.1.1
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
