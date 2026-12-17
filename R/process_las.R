@@ -189,7 +189,7 @@ process_las <- function(input_file,
 
   # Validate resolution consistency
   if (all(!is.null(distance), !is.null(dtm_res))){
-    if (distance>dtm_res) {
+    if (distance>dtm_res & subsample == T & normalize == T & output_dtm == T) {
       stop(
         "DTM resolution (", dtm_res,
         ") is higher than subsampling distance (", distance,
@@ -285,10 +285,12 @@ process_las <- function(input_file,
     stages$reader <- lasR::reader()
   }
 
-  # --- 2. Dropping color ---  if (drop_color){
-  if (verbose){
-    message("Dropping color attributes (RGB)")
-    stages$drop_color <- lasR::remove_rgb()
+  # --- 2. Dropping color ---
+  if (drop_color){
+    if (verbose){
+      message("Dropping color attributes (RGB)")
+      stages$drop_color <- lasR::remove_rgb()
+    }
   }
 
   # --- 3. Subsampling ---
@@ -326,7 +328,7 @@ process_las <- function(input_file,
         name       = "to_delete",
         description = "1 = discarded by barycentric voxel filter"
       )
-      stages$flag_points_to_delete <- lasR::callback(barycentric_voxel_filter, expose = "xyz", voxel_res = voxel_res)
+      stages$flag_points_to_delete <- lasR::callback(barycentric_voxel_filter, expose = "xyz", voxel_res = voxel_res, verbose = verbose)
       stages$delete_pts <- lasR::delete_points("to_delete == 1")
     } else stop("When subsample == T, subsampling_method needs to be one of: poisson, random_where_dense, barycenter")
   }
